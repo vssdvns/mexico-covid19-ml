@@ -1,31 +1,90 @@
-# Mexico COVID-19 Machine Learning Pipeline
+# ML-Based Medical Diagnostics for Infectious Diseases (COVID-19)
 
-An end-to-end machine learning project for predicting COVID-19 test outcomes using the [Mexico COVID-19 open dataset](https://www.gob.mx/salud/documentos/datos-abiertos-de-covid-19-mexico). The workflow follows the formal stages of modern ML practice: data ingestion, exploration, feature engineering, preprocessing, model training, evaluation, comparison, hyperparameter tuning, and deployment.
+[![IEEE Xplore](https://img.shields.io/badge/IEEE-Published-blue)](https://ieeexplore.ieee.org/abstract/document/11503514)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
+[![License](https://img.shields.io/badge/License-Research%20%2F%20Educational-lightgrey)](LICENSE)
 
-## Project Overview
+Official code repository for the IEEE SysCon 2026 paper:
 
-This project analyzes `mexico_covid19.csv` (~263K patient records, 41 features) to predict whether a COVID-19 test result is positive or negative. The pipeline is implemented in a single Jupyter notebook and aligns with CSC 215/CSC 219 coursework concepts including data exploration, feature engineering, information-based learning, similarity-based learning, and probability-based learning.
+> **ML-based Medical Diagnostics System for Infectious Diseases (Case Study: COVID-19)**  
+> Sanjay Manda, Siddhartha Vinnakota, Manohar Adapa, Bindu Chandra Shekar Reddy, Akanksha Ojha, Bonaventure C. Molokwu  
+> *California State University, Sacramento*  
+> [IEEE Xplore](https://ieeexplore.ieee.org/abstract/document/11503514) · [DOI: 10.1109/syscon66367.2026.11503514](https://doi.org/10.1109/syscon66367.2026.11503514)
 
-### Key Steps
+---
 
-1. **Data Cleaning** — Spanish column names are renamed to English; unknown values (97, 98, 99) are converted to NaN; dates are parsed into ordinal features.
-2. **Exploratory Data Analysis** — Summary statistics, histograms, boxplots, and class distribution analysis.
-3. **Feature Engineering** — Comorbidity counts, age groups, symptom-to-admission delays, mortality flags, and seasonal month features.
-4. **Preprocessing** — `ColumnTransformer` with median imputation + `StandardScaler` for numeric features and mode imputation + one-hot encoding for categoricals.
-5. **Model Training** — Decision Tree, Random Forest, KNN, Logistic Regression, HistGradientBoosting, XGBoost, LightGBM, CatBoost, and a stacking ensemble.
-6. **Hyperparameter Tuning** — Randomized search on XGBoost optimized for ROC-AUC.
-7. **Interpretability** — Gini-based and permutation feature importances.
-8. **Model Export** — Final tuned XGBoost model saved as `final_xgb_covid_model_bundle.joblib`.
+## Abstract
+
+Early and reliable identification of COVID-19 cases is critical for timely public-health response, particularly in settings where laboratory capacity is limited. This work presents a supervised machine learning framework to predict COVID-19 infection status using the **Mexico National Epidemiological Surveillance Dataset** — a large-scale registry containing demographics, comorbidities, clinical indicators, and symptom-related dates.
+
+The dataset presents significant practical challenges: government-coded missing values (97, 98, 99), label noise, and class imbalance. We address these through a structured preprocessing pipeline, domain-informed feature engineering, and systematic model comparison. Among nine classifiers evaluated, **tuned XGBoost** achieved the strongest held-out performance.
+
+## Key Results
+
+| Metric | Score |
+|--------|-------|
+| **Accuracy** | 0.72 |
+| **Positive-class Recall** | 0.73 |
+| **Macro F1-Score** | 0.72 |
+| **ROC-AUC** | 0.80 |
+
+These findings demonstrate that a well-designed preprocessing pipeline combined with gradient-boosting methods can deliver reliable COVID-19 predictions from large-scale epidemiological surveillance data.
+
+## Highlights
+
+- End-to-end pipeline: ingestion → EDA → feature engineering → preprocessing → training → evaluation → deployment
+- Handles Mexican health-record conventions (sentinel missing codes, Spanish schema, ordinal date encoding)
+- Compares **9 models**: Decision Tree, Random Forest, KNN, Logistic Regression, HistGradientBoosting, XGBoost, LightGBM, CatBoost, and a stacking ensemble
+- **Two-level stacking** ensemble (XGBoost + LightGBM → Logistic Regression meta-learner)
+- Hyperparameter tuning via randomized search optimized for ROC-AUC
+- Model interpretability via Gini-based and permutation feature importances
+- Production-ready model bundle exported with `joblib`
+
+## Dataset
+
+| Property | Value |
+|----------|-------|
+| Source | [Mexico COVID-19 Open Data](https://www.gob.mx/salud/documentos/datos-abiertos-de-covid-19-mexico) (National Epidemiological Surveillance System) |
+| Records | ~263,000 patient entries |
+| Features | 41 raw fields → engineered feature set after cleaning |
+| Target | `covid_test_result` — binary (positive = 1, negative = 0) |
+
+## Methodology
+
+### 1. Data Cleaning
+- Rename Spanish columns to English equivalents
+- Convert sentinel codes (97, 98, 99) to proper `NaN` values
+- Parse dates into ordinal numeric features
+- Remove non-predictive administrative fields
+
+### 2. Feature Engineering
+- Comorbidity count per patient
+- Categorical age groups
+- Symptom-to-admission delay (days)
+- Mortality flags and admission-to-death intervals
+- Seasonal month features from admission and symptom dates
+
+Feature groups follow epidemiological categories: **biological**, **behavioral**, **system/governmental**, and **temporal**.
+
+### 3. Preprocessing
+`ColumnTransformer` pipeline:
+- **Numeric:** median imputation → `StandardScaler`
+- **Categorical:** mode imputation → one-hot encoding
+- **Split:** stratified train/test to preserve class distribution
+
+### 4. Modeling & Evaluation
+Models are evaluated with accuracy, precision, recall, F1-score, ROC-AUC, confusion matrices, and classification reports. The final XGBoost model is selected after randomized hyperparameter search and exported for inference.
 
 ## Repository Structure
 
 ```
-├── Code_ML.ipynb                      # Main analysis notebook
-├── mexico_covid19.csv                 # Raw dataset
-├── final_xgb_covid_model_bundle.joblib  # Saved model bundle
-├── project_delta.pdf                  # Project report
-├── requirements.txt                   # Python dependencies
-└── README.md                          # This file
+├── Code_ML.ipynb                        # Full reproducible analysis notebook
+├── mexico_covid19.csv                   # Raw epidemiological dataset
+├── final_xgb_covid_model_bundle.joblib  # Tuned XGBoost model + imputer + feature names
+├── project_delta.pdf                    # Project report
+├── requirements.txt                     # Python dependencies
+├── README.md                            # This file
+└── README.txt                           # Extended technical documentation
 ```
 
 ## Getting Started
@@ -43,15 +102,15 @@ cd mexico-covid19-ml
 pip install -r requirements.txt
 ```
 
-### Running the Notebook
+### Run the Notebook
 
 ```bash
 jupyter notebook Code_ML.ipynb
 ```
 
-Ensure `mexico_covid19.csv` is in the same directory as the notebook.
+Place `mexico_covid19.csv` in the same directory as the notebook.
 
-### Loading the Saved Model
+### Load the Saved Model
 
 ```python
 import joblib
@@ -64,31 +123,48 @@ feature_names = bundle["feature_names"]
 
 ## Models Evaluated
 
-| Model | Type |
-|-------|------|
+| Model | Category |
+|-------|----------|
 | Decision Tree | Baseline |
 | Random Forest | Ensemble |
-| K-Nearest Neighbors | Similarity-based |
+| k-Nearest Neighbors | Similarity-based |
 | Logistic Regression | Probability-based |
 | HistGradientBoosting | Gradient boosting |
-| XGBoost | Gradient boosting (final model) |
+| **XGBoost** | **Gradient boosting (final model)** |
 | LightGBM | Gradient boosting |
 | CatBoost | Gradient boosting |
-| Stacking Ensemble | XGBoost + LightGBM → Logistic Regression meta-learner |
+| Stacking Ensemble | XGBoost + LightGBM → Logistic Regression |
 
-## Evaluation Metrics
+## Citation
 
-All models are evaluated using:
+If you use this code or build upon this work, please cite our paper:
 
-- Accuracy, Precision, Recall, F1-score
-- ROC-AUC
-- Confusion matrices
-- Classification reports
+```bibtex
+@inproceedings{manda2026mlbased,
+  title={ML-based Medical Diagnostics System for Infectious Diseases (Case Study: COVID-19)},
+  author={Manda, Sanjay and Vinnakota, Siddhartha and Adapa, Manohar and Reddy, Bindu Chandra Shekar and Ojha, Akanksha and Molokwu, Bonaventure C.},
+  booktitle={2026 IEEE International Systems Conference (SysCon)},
+  year={2026},
+  doi={10.1109/syscon66367.2026.11503514},
+  url={https://ieeexplore.ieee.org/abstract/document/11503514}
+}
+```
 
-## Dataset
+## Authors
 
-The dataset contains anonymized patient records from Mexico's Ministry of Health, including demographics, comorbidities, hospitalization details, and test results. The target variable `RESULTADO` is binarized: positive = 1, negative = 0.
+| Author | Affiliation |
+|--------|-------------|
+| Sanjay Manda | California State University, Sacramento |
+| Siddhartha Vinnakota | California State University, Sacramento |
+| Manohar Adapa | California State University, Sacramento |
+| Bindu Chandra Shekar Reddy | California State University, Sacramento |
+| Akanksha Ojha | California State University, Sacramento |
+| Bonaventure C. Molokwu | California State University, Sacramento |
+
+## Disclaimer
+
+This repository is provided for **research and educational purposes**. The models and code are not intended for clinical diagnosis or deployment as a medical device. Always consult qualified healthcare professionals for medical decisions.
 
 ## License
 
-This project is for educational purposes (CSC 215/CSC 219). The underlying COVID-19 dataset is published as open data by the Mexican government.
+The underlying COVID-19 dataset is published as open data by the Mexican Ministry of Health. Code and documentation in this repository are shared for academic and research use in connection with the published IEEE work.
