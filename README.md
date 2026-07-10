@@ -38,7 +38,7 @@ This project analyzes `mexico_covid19.csv` (~263K patient records, 41 features) 
 ### Installation
 
 ```bash
-git clone https://github.com/Sanjay1016/mexico-covid19-ml.git
+git clone https://github.com/vssdvns/mexico-covid19-ml.git
 cd mexico-covid19-ml
 pip install -r requirements.txt
 ```
